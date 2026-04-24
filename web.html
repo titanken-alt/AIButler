@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>溫泉旅館｜數位管家 終極完全體</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Noto Sans TC", "Noto Sans JP", sans-serif;
+}
+body {
+  background-color: #f3efe9;
+}
+
+.butler-wrap {
+  width: 100%;
+  max-width: 420px;
+  height: 680px;
+  margin: 1.5rem auto;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #f8f5f2;
+  box-shadow: 0 16px 40px rgba(166,124,82,.18);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.top-bar {
+  background: #a67c52;
+  color: #fff;
+  text-align: center;
+  padding: 14px 0;
+  font-size: 18px;
+  letter-spacing: 1px;
+  position: relative;
+}
+
+.music-toggle {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: rgba(255,255,255,0.3);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.lang-box {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  background: #fffaf5;
+}
+.lang-btn {
+  border: 1px solid #a67c52;
+  background: transparent;
+  color: #664b33;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .3s;
+}
+.lang-btn.active {
+  background: #a67c52;
+  color: #fff;
+}
+
+.char-scene {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg,#fff7f0,#fef3e8);
+  overflow: hidden;
+}
+.fog-env {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(215,200,185,.3) 0%,transparent 70%);
+  animation: fogMove 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes fogMove {
+  0% { opacity: .55; transform: translateX(-3%) scale(1); }
+  100% { opacity: .85; transform: translateX(3%) scale(1.06); }
+}
+
+.char-container {
+  position: relative;
+  width: 240px;
+  height: 320px;
+  transform-origin: center bottom;
+  transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+.char-base {
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: url("https://i.imgur.com/kyC2ZzF.jpg") center/cover no-repeat;
+  transition: all 0.4s ease-in-out;
+}
+
+.char-container.shy .char-base {
+  filter: brightness(1.05) saturate(1.08);
+  transform: scale(1.01);
+}
+
+@keyframes breathIdle {
+  0% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.018) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes headSlowSway {
+  0% { transform: rotate(-1.2deg); }
+  100% { transform: rotate(1.2deg); }
+}
+.char-container {
+  animation: breathIdle 5s ease-in-out infinite, headSlowSway 7s ease-in-out infinite alternate;
+}
+
+@keyframes eyeBlink {
+  0%,93%,100% { opacity: 1; }
+  96% { opacity: 0.7; }
+}
+.blink-flag {
+  animation: eyeBlink 0.22s ease-out;
+}
+
+@keyframes mouthTalk {
+  0%,100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.025); }
+}
+.talking {
+  animation: mouthTalk 0.35s ease-in-out infinite;
+}
+
+.action-nod    { animation: actNod 0.9s ease-out forwards; }
+.action-guide  { animation: actGuide 1s ease-out forwards; }
+.action-bow    { animation: actBow 1.1s ease-out forwards; }
+.action-think  { animation: actThink 1.3s ease-out forwards; }
+.action-ok     { animation: actOk 0.8s ease-out forwards; }
+
+@keyframes actNod {
+  0%{transform:rotate(0deg)}
+  50%{transform:rotate(7deg)}
+  100%{transform:rotate(0deg)}
+}
+@keyframes actGuide {
+  0%{transform:translateX(0)}
+  50%{transform:translateX(14px) rotate(2deg)}
+  100%{transform:translateX(0)}
+}
+@keyframes actBow {
+  0%{transform:rotate(0deg)}
+  40%{transform:rotate(9deg)}
+  100%{transform:rotate(0deg)}
+}
+@keyframes actThink {
+  0%{filter:brightness(1)}
+  50%{filter:brightness(0.94)}
+  100%{filter:brightness(1)}
+}
+@keyframes actOk {
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-5px)}
+  100%{transform:translateY(0)}
+}
+
+.tip-bubble {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255,255,255,.94);
+  padding: 12px 20px;
+  border-radius: 24px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.07);
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4a3e32;
+  white-space: pre-wrap;
+  z-index: 10;
+  transition: all .3s ease;
+  max-width: 88%;
+  text-align: center;
+}
+
+.quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  justify-content: center;
+  background: #fffaf5;
+}
+.quick-btn {
+  background: #f1e9e0;
+  border: none;
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #5c4b3b;
+  cursor: pointer;
+  transition: .25s;
+}
+.quick-btn:hover {
+  background: #e6d8c8;
+}
+
+.chat-input-wrap {
+  height: 130px;
+  background: #fff;
+  padding: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #eee;
+}
+#userText {
+  flex: 1;
+  border: 1px solid #ddd;
+  border-radius: 24px;
+  padding: 12px 16px;
+  outline: none;
+  font-size: 14px;
+  transition: .3s;
+}
+#userText:focus {
+  border-color: #a67c52;
+}
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: #a67c52;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: .25s;
+}
+.icon-btn:hover {
+  background: #8c6542;
+}
+</style>
+</head>
+<body>
+
+<div class="butler-wrap">
+  <div class="top-bar">
+    溫泉旅館 數位管家
+    <button class="music-toggle" id="musicBtn">🔊</button>
+  </div>
+
+  <div class="lang-box">
+    <button class="lang-btn active" data-lang="zh">中文</button>
+    <button class="lang-btn" data-lang="jp">日本語</button>
+    <button class="lang-btn" data-lang="en">English</button>
+  </div>
+
+  <div class="char-scene">
+    <div class="fog-env"></div>
+    <div class="char-container" id="charMain">
+      <div class="char-base" id="charImg"></div>
+    </div>
+    <div class="tip-bubble" id="bubble">歡迎光臨，很榮幸為您服務。</div>
+  </div>
+
+  <div class="quick-row">
+    <button class="quick-btn">私湯預約</button>
+    <button class="quick-btn">大浴場時間</button>
+    <button class="quick-btn">朝食會場</button>
+    <button class="quick-btn">送迎巴士</button>
+    <button class="quick-btn">備品申請</button>
+  </div>
+
+  <div class="chat-input-wrap">
+    <input type="text" id="userText" placeholder="請輸入需求或問題…">
+    <button class="icon-btn" id="micBtn">🎤</button>
+    <button class="icon-btn" id="sendBtn">➤</button>
+  </div>
+</div>
+
+<script>
+const App = {
+  lang: "zh",
+  talking: false,
+  mouseX: 0,
+  mouseY: 0,
+  musicOn: true,
+  dict: {
+    zh:{
+      welcome:"歡迎光臨，很榮幸為您服務。",
+      shy:"您看著我，我會有點害羞呢～",
+      loading:"請稍候，即刻為您查詢。",
+      onsen:"私湯開放 10:00–23:00，可現場預約使用。",
+      bath:"大浴場 6:00–24:00 全日開放，房客免費入場。",
+      breakfast:"朝食會場位於1樓，用餐時間 7:00–9:30。",
+      shuttle:"送迎巴士時刻表可洽櫃檯，或由我為您協助查詢。",
+      amenity:"備品、消耗品可透過房內電話申請，立即送達。",
+      sorry:"非常抱歉，無法確認該資訊，將為您轉接現場服務人員。",
+      remind:"感謝您的配合，祝您在館內放鬆休憩。",
+      done:"已完成確認，感謝您的詢問。"
+    },
+    jp:{
+      welcome:"いらっしゃいませ。心より歓迎いたします。",
+      shy:"見つめられると、少し照れてしまいます…",
+      loading:"少々お待ちください。確認いたします。",
+      onsen:"貸切風呂 10:00～23:00、当日予約可能です。",
+      bath:"大浴場 6:00～24:00、宿泊者様無料です。",
+      breakfast:"朝食会場 1階、7:00～9:30までご利用ください。",
+      shuttle:"送迎バスの時刻表はフロントにて配布しております。",
+      amenity:"アメニティ追加はお部屋の電話で承ります。",
+      sorry:"申し訳ございません。該当情報がございません。スタッフへ連携します。",
+      remind:"館内マナーをお守りいただき、ごゆっくりお過ごしください。",
+      done:"ご確認完了いたしました。ありがとうございます。"
+    },
+    en:{
+      welcome:"Welcome. I am honored to assist you.",
+      shy:"I feel a little shy when you look at me…",
+      loading:"One moment while I check details.",
+      onsen:"Private onsen: 10:00–23:00, walk-in booking available.",
+      bath:"Public hot spring: 6:00–24:00, free for in-house guests.",
+      breakfast:"Breakfast venue: 1F, serving 7:00–9:30.",
+      shuttle:"Shuttle bus timetable available at front desk.",
+      amenity:"Extra toiletries & supplies via room phone request.",
+      sorry:"We’re unable to find this info. Connecting to on-site staff.",
+      remind:"Please enjoy your relaxing stay with us.",
+      done:"Your inquiry has been confirmed. Thank you."
+    }
+  }
+};
+
+const charMain = document.getElementById("charMain");
+const charImg  = document.getElementById("charImg");
+const bubble   = document.getElementById("bubble");
+const userText = document.getElementById("userText");
+const sendBtn  = document.getElementById("sendBtn");
+const micBtn   = document.getElementById("micBtn");
+const langBtns = document.querySelectorAll(".lang-btn");
+const quickBtns= document.querySelectorAll(".quick-btn");
+const musicBtn = document.getElementById("musicBtn");
+
+const bgMusic = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-japanese-harp-ambience-131.mp3");
+const waterSound = new Audio("https://assets.mixkit.co/sfx/preview/mixkit-water-stream-in-forest-ambience-1210.mp3");
+bgMusic.loop = true;
+waterSound.loop = true;
+bgMusic.volume = 0.25;
+waterSound.volume = 0.35;
+
+function toggleMusic() {
+  App.musicOn = !App.musicOn;
+  musicBtn.innerText = App.musicOn ? "🔊" : "🔇";
+  if (App.musicOn) { bgMusic.play(); waterSound.play(); }
+  else { bgMusic.pause(); waterSound.pause(); }
+}
+musicBtn.onclick = toggleMusic;
+
+charMain.addEventListener("mouseenter", () => {
+  charMain.classList.add("shy");
+  setStatus("action-nod", App.dict[App.lang].shy);
+});
+charMain.addEventListener("mouseleave", () => {
+  charMain.classList.remove("shy");
+});
+
+document.addEventListener("mousemove",(e)=>{
+  const rect = charMain.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  let dx = (e.clientX - cx) / window.innerWidth * 2.5;
+  let dy = (e.clientY - cy) / window.innerHeight * 1.2;
+  dx = Math.max(-1.8, Math.min(1.8, dx));
+  dy = Math.max(-0.6, Math.min(0.6, dy));
+  charMain.style.transform = `rotate(${dx}deg) translateY(${dy * -8}px)`;
+});
+
+function autoBlink(){
+  const gap = 3500 + Math.random() * 4000;
+  setTimeout(()=>{
+    if(!App.talking){
+      charImg.classList.add("blink-flag");
+      setTimeout(()=>charImg.classList.remove("blink-flag"),220);
+    }
+    autoBlink();
+  },gap);
+}
+
+function speak(str){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(str);
+  switch(App.lang){
+    case "zh": u.lang="zh-TW"; u.rate=0.8; break;
+    case "jp": u.lang="ja-JP"; u.rate=0.78; break;
+    case "en": u.lang="en-US"; u.rate=0.83; break;
+  }
+  u.volume = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function setStatus(act,text){
+  bubble.innerText = text;
+  charMain.classList.remove("action-nod","action-guide","action-bow","action-think","action-ok");
+  
+  if(act){
+    charMain.classList.add(act);
+    setTimeout(()=>charMain.classList.remove(act),1300);
+  }
+
+  App.talking = true;
+  charImg.classList.add("talking");
+  speak(text);
+
+  const timer = Math.max(1200, text.length * 110);
+  setTimeout(()=>{
+    charImg.classList.remove("talking");
+    App.talking = false;
+  },timer);
+}
+
+function chatReply(){
+  const msg = userText.value.trim();
+  if(!msg) return;
+  const d = App.dict[App.lang];
+
+  setStatus("action-think", d.loading);
+
+  setTimeout(()=>{
+    let resText, action;
+    if(msg.includes("私湯")||msg.includes("貸切風呂")||msg.includes("private")){
+      resText = d.onsen; action="action-guide";
+    }else if(msg.includes("大浴場")||msg.includes("大眾湯")||msg.includes("public bath")){
+      resText = d.bath; action="action-guide";
+    }else if(msg.includes("朝食")||msg.includes("早餐")||msg.includes("breakfast")){
+      resText = d.breakfast; action="action-nod";
+    }else if(msg.includes("巴士")||msg.includes("送迎")||msg.includes("shuttle")){
+      resText = d.shuttle; action="action-guide";
+    }else if(msg.includes("備品")||msg.includes("消耗品")||msg.includes("amenity")){
+      resText = d.amenity; action="action-ok";
+    }else if(msg.includes("謝謝")||msg.includes("感謝")||msg.includes("thank")){
+      resText = d.done; action="action-bow";
+    }else{
+      resText = d.sorry; action="action-bow";
+    }
+    setStatus(action, resText);
+  },950);
+
+  userText.value = "";
+}
+
+langBtns.forEach(btn=>{
+  btn.onclick = ()=>{
+    langBtns.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    App.lang = btn.dataset.lang;
+    setStatus("action-nod", App.dict[App.lang].welcome);
+  };
+});
+
+quickBtns.forEach(btn=>{
+  btn.onclick = ()=>{
+    userText.value = btn.innerText;
+    chatReply();
+  };
+});
+
+micBtn.onclick = ()=>{
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Rec){alert("當前瀏覽器不支援語音輸入");return;}
+  const r = new Rec();
+  r.lang = App.lang==="zh"?"zh-TW":App.lang==="jp"?"ja-JP":"en-US";
+  r.start();
+  r.onresult = e=>{
+    userText.value = e.results[0][0].transcript;
+    chatReply();
+  };
+};
+
+sendBtn.onclick = chatReply;
+userText.addEventListener("keydown",e=>e.key==="Enter"&&chatReply());
+
+window.onload = ()=>{
+  bgMusic.play().catch(()=>{});
+  waterSound.play().catch(()=>{});
+  autoBlink();
+  setStatus("action-nod", App.dict.zh.welcome);
+};
+</script>
+</body>
+</html>
